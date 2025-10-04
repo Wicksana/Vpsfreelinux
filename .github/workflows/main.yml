@@ -1,0 +1,31 @@
+name: Free VPS Linux
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup SSH
+        run: |
+          sudo apt update -y
+          sudo apt install openssh-server curl -y
+          echo "root:1234" | sudo chpasswd
+          sudo sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
+          sudo sed -i 's/#PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config
+          sudo service ssh restart
+
+      - name: Create SSH Tunnel (Serveo)
+        run: |
+          echo "🟢 Starting Serveo Tunnel..."
+          ssh -o StrictHostKeyChecking=no -R 2222:localhost:22 serveo.net &
+          sleep 10
+          echo ""
+          echo "✅ VPS พร้อมใช้งานแล้ว!"
+          echo "เชื่อมต่อด้วยคำสั่งนี้:"
+          echo ""
+          echo "ssh root@serveo.net -p 2222"
+          echo "รหัสผ่านคือ: 1234"
+          echo ""
+          echo "⚠️ VPS จะอยู่ได้ประมาณ 6 ชั่วโมงเท่านั้น"
